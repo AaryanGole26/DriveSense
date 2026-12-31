@@ -2,7 +2,7 @@
 
 A driver monitor that runs on a laptop webcam, says why it is worried, and does something useful about it.
 
-**[Try the live demo](https://aaryan-gole.netlify.app/drivesense/)** or **[watch the 44-second video](https://aaryan-gole.netlify.app/assets/videos/drivesense-demo.mp4?v=3)**
+**[Try the live demo](https://drivesense-app.netlify.app/)** or **[watch the 44-second video](https://aaryan-gole.netlify.app/assets/videos/drivesense-demo.mp4?v=3)**
 
 ![A driver nods off at 2:40 am and the overhead sign changes from "Stop and rest" to "Wake up"](docs/demo.gif)
 
