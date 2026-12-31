@@ -34,3 +34,5 @@ dataset/
 .pytest_cache/
 .drivesense/
 !drivesense/web/demo/
+
+drivesense/web/dist/
