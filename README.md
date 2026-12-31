@@ -16,7 +16,9 @@ The windscreen shows what the driver sees. The lit patch follows their gaze, shr
 
 ## Run it
 
-Python 3.10 to 3.13.
+The quickest way is [the website](https://drivesense-app.netlify.app/): press **Use my camera**. Nothing to install, and the video stays on your device. The first load takes a little while because it downloads the models.
+
+To run it on your computer you need Python 3.10 to 3.13.
 
 ```bash
 git clone https://github.com/AaryanGole26/DriveSense.git
