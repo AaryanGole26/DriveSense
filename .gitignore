@@ -29,3 +29,8 @@ songs/*.tmp
 # Local data/assets (do not push)
 songs/
 dataset/
+
+# v2
+.pytest_cache/
+.drivesense/
+!drivesense/web/demo/

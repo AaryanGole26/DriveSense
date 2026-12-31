@@ -1,0 +1,136 @@
+/* Colours are the ones on Indian roads: green for directions, yellow for caution, orange for
+   danger ahead, red for stop, blue for services. The ground is wet tarmac at dusk. */
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-400.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-weight:600;font-display:swap;src:url(fonts/overpass-600.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-800.woff2) format("woff2")}
+:root{
+  color-scheme:dark;
+  --tar:#13211f;--shoulder:#1b2d2a;--line:#34504a;--paint:#f3f5ec;--dim:#adc2bb;
+  --green:#00694a;--yellow:#ffc91a;--orange:#ff8a1f;--red:#c9202c;--blue:#0b5cad;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--tar);color:var(--paint);font:16px/1.5 Overpass,"Noto Sans Devanagari",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,dl,dd,figure,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+h2{font-size:18px;font-weight:800;line-height:1.25}
+[hidden]{display:none!important}
+button{font:600 15px/1 Overpass,"Noto Sans Devanagari",system-ui,sans-serif;color:var(--paint);background:none;border:2px solid var(--line);border-radius:6px;min-height:44px;padding:4px 16px 0;cursor:pointer}
+button:hover{border-color:var(--dim)}
+button[aria-pressed=true]{background:var(--paint);color:var(--tar);border-color:var(--paint)}
+button.primary{background:var(--green);border-color:var(--paint)}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* ---- windscreen ---- */
+.windscreen{position:relative;height:clamp(430px,60vh,640px);overflow:hidden;background:#0a1116}
+#road{position:absolute;inset:0;width:100%;height:100%}
+.windscreen header{z-index:3;position:absolute;inset:0 0 auto;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px}
+h1{font-size:21px;font-weight:800;text-shadow:0 1px 6px #000a}
+.tools{display:flex;gap:8px}
+.tools button{background:#0b1514b8;border-color:#ffffff40}
+.tools button[aria-pressed=true]{background:var(--paint)}
+
+.gantry{pointer-events:none;position:absolute;top:0;left:50%;transform:translateX(-50%);padding-top:78px;width:min(620px,calc(100% - 32px))}
+.gantry::before,.gantry::after{content:"";position:absolute;top:0;height:82px;width:7px;background:#76827f}
+.gantry::before{left:22%}.gantry::after{right:22%}
+.sign{position:relative;z-index:1;display:grid;grid-template-columns:64px 1fr;gap:18px;align-items:center;min-height:112px;padding:14px 24px 14px 20px;border-radius:12px;
+  background:var(--green);color:#fff;box-shadow:inset 0 0 0 4px var(--green),inset 0 0 0 7px currentColor}
+.sign svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.sign strong{display:block;font-size:clamp(27px,4.2vw,42px);font-weight:800;line-height:1.02;padding-top:.12em}
+.sign span{display:block;font-size:17px;line-height:1.3;font-weight:600;margin-top:4px}
+.sign span:empty{display:none}
+[data-level="1"] .sign{background:var(--yellow);color:#14110a;box-shadow:inset 0 0 0 4px var(--yellow),inset 0 0 0 7px #14110a}
+[data-level="2"] .sign{background:var(--orange);color:#140b02;box-shadow:inset 0 0 0 4px var(--orange),inset 0 0 0 7px #140b02}
+[data-level="3"] .sign,[data-level="4"] .sign{background:var(--red);box-shadow:inset 0 0 0 4px var(--red),inset 0 0 0 7px #fff}
+[data-level="3"] .sign{animation:flash .5s steps(2,jump-none) infinite alternate}
+@keyframes flash{to{background:#f0323f}}
+
+.mirror{position:absolute;right:20px;top:88px;width:210px;height:92px;border-radius:20px 20px 34px 34px;overflow:hidden;background:#050a0a;border:5px solid #2a3634;box-shadow:0 6px 18px #0008}
+.mirror canvas,.mirror img{width:100%;height:100%;display:block;object-fit:cover}
+.service{position:absolute;left:20px;bottom:24px;width:min(290px,calc(100% - 40px));background:var(--blue);color:#fff;border-radius:10px;padding:14px 18px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 5px #fff}
+.picto{display:flex;gap:10px;margin-bottom:6px}
+.picto svg{width:34px;height:34px;padding:4px;background:#fff;border-radius:5px;fill:none;stroke:var(--blue);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.service b{display:block;font-size:20px;line-height:1.2}
+.service small{display:block;font-size:15px;line-height:1.35}
+.speed{position:absolute;right:24px;bottom:14px;font-size:18px;font-weight:600;text-shadow:0 2px 10px #000}
+.speed b{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.wheel{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);min-height:64px;padding:6px 36px 0;font-size:22px;background:var(--paint);color:var(--tar);border-color:var(--paint)}
+
+/* ---- below the glass ---- */
+.dash{display:grid;grid-template-columns:260px minmax(0,1fr) 300px;gap:0 36px;max-width:1360px;margin:0 auto;padding:26px 20px 34px}
+.scenes h2,.car h2{margin-bottom:10px}
+.car h2:not(:first-child){margin-top:24px}
+#scenes button{display:grid;grid-template-columns:14px 1fr;gap:10px;align-items:center;width:100%;min-height:44px;padding:7px 10px 5px;border:0;border-radius:6px;text-align:left;font-weight:600;line-height:1.2;color:var(--dim)}
+#scenes button::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);margin-top:-2px}
+#scenes button:hover{color:var(--paint);background:var(--shoulder)}
+#scenes button[aria-selected=true]{color:var(--paint);background:var(--shoulder)}
+#scenes button[aria-selected=true]::before{background:var(--paint);border-color:var(--paint)}
+
+.about{display:flex;justify-content:space-between;align-items:start;gap:16px}
+.about h2{font-size:26px}
+.about p{color:var(--dim)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px;margin-top:12px}
+.story dt{color:var(--dim);font-size:15px}
+.timeline{position:relative;margin-top:18px}
+#chart{display:block;width:100%;height:178px;cursor:pointer;touch-action:pan-y}
+#chart text{font:15px Overpass,system-ui,sans-serif;fill:var(--dim)}
+.tip{position:absolute;top:-6px;transform:translate(-50%,-100%);pointer-events:none;background:var(--paint);color:var(--tar);border-radius:6px;padding:6px 10px 3px;font-size:14px;line-height:1.3;width:max-content;max-width:240px;z-index:2}
+.gauges{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 24px;margin-top:20px}
+.gauge p{color:var(--dim);font-size:15px;line-height:1.25}
+.gauge b{display:block;font-size:27px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.gauge i{display:block;position:relative;height:8px;margin:4px 0 7px;border-radius:4px;background:var(--line)}
+.gauge i u{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--paint)}
+.gauge i s{position:absolute;top:-4px;width:3px;height:16px;background:var(--yellow)}
+.gauge.over i u{background:var(--orange)}
+
+#car li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;min-height:36px;color:#849b94}
+#car svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#car li.on{color:var(--paint);font-weight:600}
+#car li.on svg{color:var(--yellow)}
+#log{display:grid;gap:12px;max-height:310px;overflow-y:auto}
+#log li{display:grid;grid-template-columns:44px 1fr;gap:4px;font-size:15px;line-height:1.35}
+#log time{color:var(--dim);font-variant-numeric:tabular-nums}
+#log b{display:block}
+#log .none{display:block;color:var(--dim)}
+#log b::before{content:"";display:inline-block;width:11px;height:11px;margin-right:7px;border-radius:2px;background:var(--c)}
+#report{margin-top:22px;padding:14px 16px 12px;background:var(--shoulder);border-radius:8px}
+#report p{margin-top:4px}
+
+.live{background:var(--green);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:18px 40px;padding:26px max(20px,calc((100vw - 1320px)/2))}
+.live>div:first-child{flex:1 1 420px}
+.live p{max-width:68ch}
+.live code{font:600 15px/1.5 ui-monospace,Consolas,monospace;background:#0003;padding:2px 7px;border-radius:4px;overflow-wrap:anywhere}
+.livecontrols{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.livecontrols label{min-width:128px;font-weight:600}
+.livecontrols input{accent-color:var(--paint);width:160px;height:44px}
+.live button{border-color:#fff}.live .primary{background:#fff;color:var(--green)}
+.fine{max-width:1360px;margin:0 auto;padding:18px 20px 26px;color:var(--dim);font-size:15px}
+
+/* Drive view: nothing to read but the sign and the speed. */
+body.driving .windscreen{height:100vh;height:100dvh}
+body.driving .dash,body.driving .live,body.driving .fine,body.driving .mirror{display:none}
+body.driving .sign strong{font-size:clamp(34px,7vw,72px)}
+body.driving .gantry{width:min(900px,calc(100% - 32px))}
+
+@media(max-width:1100px){
+  .mirror{top:auto;bottom:112px}
+  .gantry::before,.gantry::after{top:62px;height:20px}
+  .dash{grid-template-columns:minmax(0,1fr) 270px;gap:24px 30px}
+  .scenes{grid-column:1/-1}
+  #scenes{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x proximity}
+  #scenes button{flex:none;width:auto;max-width:210px;border:2px solid var(--line);scroll-snap-align:start}
+}
+@media(max-width:760px){
+  .windscreen{height:540px}
+  .windscreen header{padding:10px 14px;flex-wrap:wrap;gap:6px}
+  .tools{gap:6px}.tools button{padding:3px 10px 0;font-size:14px}
+  .gantry{padding-top:112px}.gantry::before,.gantry::after{top:104px;height:12px}
+  .sign{grid-template-columns:46px 1fr;gap:12px;padding:14px 18px 12px 16px;min-height:98px}.sign svg{width:46px;height:46px}.sign span{font-size:15px}
+  .mirror{bottom:92px;right:14px;width:150px;height:70px}
+  .service{left:14px;bottom:18px;width:210px;padding:12px 14px}
+  .service b{font-size:17px}
+  .speed b{font-size:48px}.speed{right:16px}
+  .dash{grid-template-columns:minmax(0,1fr);padding:20px 16px}
+  .story{grid-template-columns:1fr}
+  .gauges{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

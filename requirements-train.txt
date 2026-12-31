@@ -1,0 +1,6 @@
+-r requirements.txt
+tensorflow>=2.20
+scikit-learn>=1.4
+datasets>=3.0
+pytest
+httpx

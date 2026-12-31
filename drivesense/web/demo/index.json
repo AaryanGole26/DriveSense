@@ -1,0 +1,101 @@
+[
+ {
+  "key": "night",
+  "title": "Falling asleep at 2:40 am",
+  "where": "Samruddhi Expressway, 95 km/h",
+  "what": "Nine hours at the wheel. Blinks get slower, a yawn, a nod, then both eyes close.",
+  "helps": "Suggests a stop while there is still time, wakes the driver, then finds somewhere to nap.",
+  "seconds": 78,
+  "hour": 2.67
+ },
+ {
+  "key": "phone",
+  "title": "Reading a message",
+  "where": "Eastern Freeway, 68 km/h",
+  "what": "Picks up the phone, looks down for longer than the legal limit, then does it again.",
+  "helps": "Names the phone, not just “distraction”, and measures how quickly the driver looks up.",
+  "seconds": 38,
+  "hour": 18.4
+ },
+ {
+  "key": "collapse",
+  "title": "Collapsing at the wheel",
+  "where": "Pune bypass, 82 km/h",
+  "what": "A sudden medical emergency. The driver slumps sideways and does not come back.",
+  "helps": "Warns, counts down, then stops the car in its lane with hazards on and a help message ready.",
+  "seconds": 46,
+  "hour": 11.2
+ },
+ {
+  "key": "jam",
+  "title": "Boiling over in traffic",
+  "where": "Western Express Highway, stop and go",
+  "what": "Forty minutes of horns and cutting in. Jaw tight, brow down.",
+  "helps": "Plays calm audio and one breathing cue. Never an alarm, because stress is not an emergency.",
+  "seconds": 72,
+  "hour": 19.1
+ },
+ {
+  "key": "sunglasses",
+  "title": "Dark sunglasses",
+  "where": "Coastal Road, 72 km/h",
+  "what": "Eyes are hidden, then the head starts to sink.",
+  "helps": "Says plainly that it cannot see the eyes, and falls back to head movement.",
+  "seconds": 48,
+  "hour": 16.5
+ },
+ {
+  "key": "kids",
+  "title": "Turning to the back seat",
+  "where": "Old Mumbai–Pune Highway, 61 km/h",
+  "what": "Five quick looks at a crying child. Each one is short enough to seem fine.",
+  "helps": "Adds the glances up: too many seconds away out of the last thirty.",
+  "seconds": 40,
+  "hour": 9.0
+ },
+ {
+  "key": "ignored",
+  "title": "Ignoring the warning",
+  "where": "Bandra–Worli Sea Link, 74 km/h",
+  "what": "Stares at something in the footwell and does not react to the voice.",
+  "helps": "Escalates to a countdown and starts braking. Hands back control when the driver looks up.",
+  "seconds": 42,
+  "hour": 13.3
+ },
+ {
+  "key": "layby",
+  "title": "Napping in a lay-by",
+  "where": "Khalapur food plaza, parked",
+  "what": "Pulls over and closes both eyes. Exactly what a tired driver should do.",
+  "helps": "Stays quiet and acts as an alarm clock after 15 minutes.",
+  "seconds": 46,
+  "hour": 3.4
+ },
+ {
+  "key": "singing",
+  "title": "Singing along",
+  "where": "Sion–Panvel Highway, 66 km/h",
+  "what": "Mouth wide open, head bobbing. Looks like yawning to a simple detector.",
+  "helps": "Nothing. A yawn holds the mouth open; a song does not.",
+  "seconds": 40,
+  "hour": 17.0
+ },
+ {
+  "key": "lanes",
+  "title": "Checking mirrors",
+  "where": "Mumbai–Pune Expressway, 88 km/h",
+  "what": "Mirror and shoulder checks while overtaking trucks.",
+  "helps": "Nothing. Good drivers look around, and the first second in a mirror is free.",
+  "seconds": 38,
+  "hour": 15.2
+ },
+ {
+  "key": "narrow",
+  "title": "Naturally narrow eyes",
+  "where": "Ghodbunder Road, 54 km/h",
+  "what": "Wide awake, but a fixed eye-openness threshold would call this driver asleep.",
+  "helps": "Nothing. It learned this face in the first 20 seconds and judges against that.",
+  "seconds": 32,
+  "hour": 12.0
+ }
+]

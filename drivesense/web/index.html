@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DriveSense</title>
+<meta name="claude:search" content="Driver monitoring dashboard drawn as the view through a windscreen. Pick a driving situation, such as falling asleep at night or reading a phone, and watch the road, the driver's gaze and the overhead road sign react, with a timeline, live measurements and what the car does. Also called a driver drowsiness detection demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2300694a'/%3E%3Cpath d='M11 27 14 5M21 27 18 5M16 25v-4M16 17v-3M16 10V8' stroke='%23fff' stroke-width='2.4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section class="windscreen" id="windscreen" aria-label="View through the windscreen">
+    <canvas id="road" aria-hidden="true"></canvas>
+    <header>
+      <h1>DriveSense</h1>
+      <div class="tools">
+        <button id="sound" aria-pressed="false">Turn sound on</button>
+        <button id="lang" aria-label="Voice language">Voice: English</button>
+        <button id="drive" aria-pressed="false">Drive view</button>
+      </div>
+    </header>
+
+    <div class="gantry" id="gantry" data-level="0">
+      <div class="sign" role="status" aria-live="assertive">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><g id="icon"></g></svg>
+        <div><strong id="headline">Clear road ahead</strong><span id="reason"></span></div>
+      </div>
+    </div>
+
+    <figure class="mirror">
+      <canvas id="face" aria-hidden="true"></canvas>
+      <img id="video" alt="Live camera preview" hidden>
+    </figure>
+
+    <aside class="service" id="service" hidden>
+      <div class="picto" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><path d="M3 24V9M3 20h26v4M29 20v-3a4 4 0 0 0-4-4H13v7"/><circle cx="8" cy="15" r="2.6"/></svg>
+        <svg viewBox="0 0 32 32"><path d="M6 12h16v8a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6zM22 14h2a3.5 3.5 0 0 1 0 7h-2M11 4v4M17 4v4"/></svg>
+      </div>
+      <div id="stops"></div>
+    </aside>
+
+    <div class="speed"><b id="speed">0</b> km/h</div>
+    <button class="wheel" id="ack" hidden>I'm awake</button>
+  </section>
+
+  <div class="dash">
+    <section class="scenes" aria-label="Situations">
+      <h2>Situations</h2>
+      <div id="scenes" role="listbox" aria-label="Choose a situation"></div>
+    </section>
+
+    <section class="drive">
+      <div class="about">
+        <div>
+          <h2 id="title">&nbsp;</h2>
+          <p id="where"></p>
+        </div>
+        <button id="play">Pause</button>
+      </div>
+      <dl class="story"><div><dt>What the driver does</dt><dd id="what"></dd></div><div><dt>What the car should do</dt><dd id="helps"></dd></div></dl>
+
+      <div class="timeline">
+        <svg id="chart" role="img" aria-label="Alerts and drowsiness over the drive"></svg>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+
+      <div class="gauges" id="gauges"></div>
+    </section>
+
+    <section class="car">
+      <h2>What the car is doing</h2>
+      <ul id="car"></ul>
+      <h2>Why it spoke up</h2>
+      <ol id="log"></ol>
+      <div id="report" hidden></div>
+    </section>
+  </div>
+
+  <section class="live" id="live">
+    <div>
+      <h2>Your own camera</h2>
+      <p id="livetext"></p>
+    </div>
+    <div class="livecontrols" id="livecontrols" hidden>
+      <label for="setspeed">Speed <output id="speedout">60</output> km/h</label>
+      <input type="range" id="setspeed" min="0" max="130" step="5" value="60">
+      <button id="preview" aria-pressed="false">Show video</button>
+      <button id="camera" class="primary">Start camera</button>
+    </div>
+  </section>
+  <p class="fine">A research project, not a certified safety system. It cannot brake a real car, and it will miss things. If you are tired, stop.</p>
+</main>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
