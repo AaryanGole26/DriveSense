@@ -17,6 +17,7 @@
       <div class="tools">
         <button id="sound" aria-pressed="false">Turn sound on</button>
         <button id="lang" aria-label="Voice language">Voice: English</button>
+        <button id="camtop">Use my camera</button>
         <button id="drive" aria-pressed="false">Drive view</button>
       </div>
     </header>
@@ -30,6 +31,7 @@
 
     <figure class="mirror">
       <canvas id="face" aria-hidden="true"></canvas>
+      <video id="cam" muted playsinline aria-label="Live camera preview"></video>
       <img id="video" alt="Live camera preview" hidden>
     </figure>
 
@@ -83,7 +85,7 @@
       <h2>Your own camera</h2>
       <p id="livetext"></p>
     </div>
-    <div class="livecontrols" id="livecontrols" hidden>
+    <div class="livecontrols" id="livecontrols">
       <label for="setspeed">Speed <output id="speedout">60</output> km/h</label>
       <input type="range" id="setspeed" min="0" max="130" step="5" value="60">
       <button id="preview" aria-pressed="false">Show video</button>

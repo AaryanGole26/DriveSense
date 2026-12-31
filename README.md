@@ -2,7 +2,7 @@
 
 A driver monitor that runs on a laptop webcam, says why it is worried, and does something useful about it.
 
-**[Try the live demo](https://drivesense-app.netlify.app/)** or **[watch the 44-second video](https://aaryan-gole.netlify.app/assets/videos/drivesense-demo.mp4?v=3)**
+**[Try it on your own face, in the browser](https://drivesense-app.netlify.app/)** or **[watch the 44-second video](https://aaryan-gole.netlify.app/assets/videos/drivesense-demo.mp4?v=3)**
 
 ![A driver nods off at 2:40 am and the overhead sign changes from "Stop and rest" to "Wake up"](docs/demo.gif)
 
@@ -36,7 +36,7 @@ The page opens by itself at `http://localhost:8000`, or the next free port if an
 | `python -m pytest` | run the tests (needs `requirements-train.txt`) |
 | `python -m drivesense.export_demo` | re-record the situations for the static page |
 
-`drivesense/web` also works on its own on any static host. It replays recordings of the engine, with no Python.
+`drivesense/web` also works on its own on any static host, camera included. The website runs the same Python engine inside the visitor's browser with Pyodide, and the same eye model in JavaScript (99.8% agreement on 3,000 held-out eyes). Video never leaves the device. It leaves out the "tense" check, which only the desktop app has.
 
 ## What happens in real situations
 
@@ -102,6 +102,7 @@ pip install -r requirements-train.txt
 python -m training.datasets                    # what is available, and what to watch out for
 python -m training.datasets fetch mrl
 python -m training.train_eye_state --leak-check
+python -m training.export_web_model            # the browser's copy of the eye model
 python -m training.train_expression            # streams FER-2013 from Hugging Face
 python -m training.evaluate_frames path/to/folder   # with Open/ and Closed/ inside
 ```

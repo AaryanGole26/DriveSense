@@ -46,6 +46,9 @@ h1{font-size:21px;font-weight:800;text-shadow:0 1px 6px #000a}
 
 .mirror{position:absolute;right:20px;top:88px;width:210px;height:92px;border-radius:20px 20px 34px 34px;overflow:hidden;background:#050a0a;border:5px solid #2a3634;box-shadow:0 6px 18px #0008}
 .mirror canvas,.mirror img{width:100%;height:100%;display:block;object-fit:cover}
+#cam{position:absolute;inset:0;opacity:0;transform:scaleX(-1);pointer-events:none}
+#cam.on{opacity:1}
+#camtop{background:var(--green);border-color:#fff}
 .service{position:absolute;left:20px;bottom:24px;width:min(290px,calc(100% - 40px));background:var(--blue);color:#fff;border-radius:10px;padding:14px 18px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 5px #fff}
 .picto{display:flex;gap:10px;margin-bottom:6px}
 .picto svg{width:34px;height:34px;padding:4px;background:#fff;border-radius:5px;fill:none;stroke:var(--blue);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}

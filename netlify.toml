@@ -1,7 +1,7 @@
 # The static demo only. Building from drivesense/web keeps Netlify away from the Python packages.
 [build]
   base = "drivesense/web"
-  command = "mkdir -p dist && cp -r index.html style.css scene.js app.js fonts demo dist/"
+  command = "mkdir -p dist && cp -r index.html style.css scene.js app.js fonts demo live dist/"
   publish = "dist"
 
 [[headers]]

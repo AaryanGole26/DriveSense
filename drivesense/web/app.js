@@ -131,8 +131,12 @@ async function stops() {
   draw('Finding a rest stop', 'Coffee, then a 15 minute nap.');
   navigator.geolocation?.getCurrentPosition(async p => {
     try {
-      const r = await fetch('api/rest-stops', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lat: p.coords.latitude, lon: p.coords.longitude }) });
-      const list = await r.json(); if (!r.ok) throw 0;
+      let list;
+      if (browserCam) list = await browserCam.stops(p.coords.latitude, p.coords.longitude);
+      else {
+        const r = await fetch('api/rest-stops', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lat: p.coords.latitude, lon: p.coords.longitude }) });
+        list = await r.json(); if (!r.ok) throw 0;
+      }
       if (list.length) box.innerHTML = list.map((x, i) => i ? `<small>${esc(x.name)}, ${x.km} km</small>` : `<b>${esc(x.name)} ${x.km} km</b><small>${esc(x.kind)}. Coffee, then a 15 minute nap.</small>`).join('');
       else draw('Pull over somewhere safe', 'No rest stop on the map within 12 km.');
     } catch { draw('Pull over somewhere safe', 'The map did not answer.'); }
@@ -205,30 +209,47 @@ const Replay = (() => {
   };
 })();
 
-/* ---- live: only when the Python app is serving this page ---- */
+/* ---- live: in this browser on the website, or in Python when the desktop app serves the page ---- */
+let browserCam = null;
 function onMessage(m) {
   if (m.type === 'state') { if (mode === 'camera') { track.push({ t: m.t, level: m.level, score: m.score, headline: m.headline }); if (track.length > 4000) track.splice(0, 1000); show(m); log(m.log); Sound.cue(m); setText('livetext', `Watching at ${m.fps} frames a second. Nothing is recorded: only the measurements are kept.`); } }
   else if (m.type === 'note') setText('livetext', m.message);
   else if (m.type === 'error') { setText('livetext', m.message); endCamera(); }
   else if (m.type === 'end') { if (mode === 'camera') { report(m.summary); endCamera(); } }
 }
-function endCamera() { $('camera').textContent = 'Start camera'; $('video').hidden = true; $('video').removeAttribute('src'); $('preview').setAttribute('aria-pressed', 'false'); $('preview').textContent = 'Show video'; Sound.off(); camOn = false; }
+function endCamera() { $('camera').textContent = 'Start camera'; $('camtop').textContent = 'Use my camera'; $('cam').classList.remove('on'); $('video').hidden = true; $('video').removeAttribute('src'); $('preview').setAttribute('aria-pressed', 'false'); $('preview').textContent = 'Show video'; Sound.off(); camOn = false; }
 let camOn = false;
 const tell = m => socket?.readyState === 1 && socket.send(JSON.stringify(m));
 $('camera').onclick = () => {
-  if (camOn) { tell({ cmd: 'stop' }); endCamera(); setText('livetext', 'Camera off.'); return; }
+  if (camOn) { stopCamera(); setText('livetext', 'Camera off.'); return; }
   Replay.stop(); mode = 'camera'; cur = 'camera'; camOn = true; track = []; stopsFor = null; report(null); log([]);
   for (const b of $('scenes').children) b.setAttribute('aria-selected', 'false');
-  setText('title', 'Your camera'); setText('where', 'Live, on this computer'); setText('what', 'Look at the road for the first 20 seconds so it can learn your face.'); setText('helps', 'Then try closing your eyes for a second, or picking up your phone.');
-  $('play').hidden = true; $('camera').textContent = 'Stop camera';
-  tell({ cmd: 'start', source: 'camera', lang, speed: +$('setspeed').value }); scrollTo({ top: 0, behavior: 'smooth' });
+  setText('title', 'Your camera'); setText('where', 'Live, on this device'); setText('what', 'Look at the road for the first 20 seconds so it can learn your face.'); setText('helps', 'Then try closing your eyes for a second, or picking up your phone.');
+  $('play').hidden = true; $('camera').textContent = $('camtop').textContent = 'Stop camera'; scrollTo({ top: 0, behavior: 'smooth' });
+  if (socket?.readyState === 1) tell({ cmd: 'start', source: 'camera', lang, speed: +$('setspeed').value }); else startHere();
 };
+$('camtop').onclick = () => $('camera').click();
+let attempt = 0;
+async function startHere() {
+  const mine = ++attempt, note = t => { if (mine === attempt) { setText('livetext', t); setText('where', t); } };
+  show({ t: 0, state: 'calibrating', level: 0, headline: 'Getting ready', reason: 'Loading. This is slower the first time.', speed: +$('setspeed').value, hour: new Date().getHours() + new Date().getMinutes() / 60, face: false, open: 1, shut: 0, score: 0, perclos: null, blink: 0, blink_ref: null, yawns: 0, nods: 0, microsleeps: 0, away30: 0, budget: 2, phone: false, car: {}, stop: false, sketch: null });
+  try {
+    const { startCamera } = await import('./live/camera.js');
+    const c = await startCamera({ video: $('cam'), lang, speed: () => +$('setspeed').value, onNote: note,
+      onState: m => { if (mine !== attempt) return; if (m.t < 1) setText('where', 'Live, on this device'); onMessage({ type: 'state', ...m }); },
+      onEnd: s => { if (mine === attempt) onMessage({ type: 'end', summary: s }); } });
+    if (mine === attempt && camOn) browserCam = c; else c.stop();
+  } catch (e) { if (mine === attempt) { note(e.message || 'The camera could not start.'); show({ headline: 'Camera off', reason: e.message || '' }); endCamera(); } }
+}
+function stopCamera() { if (browserCam) { const c = browserCam; browserCam = null; c.stop(); } else tell({ cmd: 'stop' }); attempt++; endCamera(); }
 $('setspeed').oninput = e => { setText('speedout', e.target.value); tell({ cmd: 'speed', value: +e.target.value }); };
 $('preview').onclick = () => {
   const on = $('preview').getAttribute('aria-pressed') !== 'true' && camOn; $('preview').setAttribute('aria-pressed', on); $('preview').textContent = on ? 'Hide video' : 'Show video';
+  if (socket?.readyState !== 1) { $('cam').classList.toggle('on', on); return; }
   tell({ cmd: 'video', on }); const v = $('video'); v.hidden = !on; if (on) setTimeout(() => v.src = 'video?' + Date.now(), 150); else v.removeAttribute('src');
 };
-$('ack').onclick = () => tell({ cmd: 'ack' });
+const ack = () => browserCam ? browserCam.ack() : tell({ cmd: 'ack' });
+$('ack').onclick = ack;
 
 /* ---- controls ---- */
 $('sound').onclick = () => { soundOn = !soundOn; $('sound').setAttribute('aria-pressed', soundOn); $('sound').textContent = soundOn ? 'Sound is on' : 'Turn sound on'; soundOn ? Sound.enable() : Sound.off(); };
@@ -239,13 +260,13 @@ $('drive').onclick = () => { const on = document.body.classList.toggle('driving'
 $('play').onclick = () => Replay.toggle();
 addEventListener('keydown', e => {
   if (e.target.closest?.('button,input')) return;
-  if (e.code === 'Space') { e.preventDefault(); mode === 'camera' ? tell({ cmd: 'ack' }) : Replay.toggle(); }
+  if (e.code === 'Space') { e.preventDefault(); mode === 'camera' ? ack() : Replay.toggle(); }
   if (e.key === 'Escape' && document.body.classList.contains('driving')) $('drive').click();
 });
 
 function pick(key) {
   const s = scenes.find(s => s.key === key); if (!s) return;
-  if (camOn) { tell({ cmd: 'stop' }); endCamera(); }
+  if (camOn) stopCamera();
   mode = 'replay'; cur = key; stopsFor = null; Sound.off(); $('play').hidden = false;
   for (const b of $('scenes').children) { const on = b.dataset.key === key; b.setAttribute('aria-selected', on); if (on) b.parentNode.scrollTo({ left: b.offsetLeft - 20 }); }
   setText('title', s.title); setText('where', s.where); setText('what', s.what); setText('helps', s.helps);
@@ -267,13 +288,13 @@ function loop(now) {
   $('scenes').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.key); };
   const want = location.hash.slice(1); pick(scenes.some(s => s.key === want) ? want : scenes[0].key);
   requestAnimationFrame(loop);
-  $('livetext').innerHTML = 'This page is replaying recordings. To run it on your own face, install the project and start it with <code>python -m drivesense</code>. The camera stays on your computer.';
+  setText('livetext', 'Try it on your own face, right here. The video stays on this device: only measurements are used, and nothing is recorded. Set a speed, start the camera, then close your eyes for a second.');
   try {
     const r = await fetch('api/songs'); if (!r.ok) return;
     Sound.songs(await r.json());
     socket = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-    socket.onopen = () => { $('livecontrols').hidden = false; setText('livetext', 'Runs on this computer only. No video is saved or sent anywhere. Pretend to drive: set a speed, then close your eyes for a second.'); };
+    socket.onopen = () => { setText('livetext', 'Runs on this computer only. No video is saved or sent anywhere. Pretend to drive: set a speed, then close your eyes for a second.'); };
     socket.onmessage = e => onMessage(JSON.parse(e.data));
-    socket.onclose = () => { $('livecontrols').hidden = true; endCamera(); setText('livetext', 'The DriveSense app has stopped. Start it again with python -m drivesense.'); };
+    socket.onclose = () => { endCamera(); setText('livetext', 'The DriveSense app has stopped. Start it again with python -m drivesense.'); };
   } catch { /* no server here: the replay is all there is */ }
 })();

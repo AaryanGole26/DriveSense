@@ -36,7 +36,18 @@ def main():
                                                       separators=(",", ":"), ensure_ascii=False))
         index.append(dict(key=s.key, title=s.title, where=s.where, what=s.what, helps=s.helps, seconds=s.seconds, hour=s.hour))
     (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1))
+    (OUT.parent / "live" / "engine.json").write_text(engine_bundle(), encoding="utf-8")
     print(f"{len(index)} situations, {sum(f.stat().st_size for f in OUT.glob('*.json')) // 1024} KB in {OUT}")
+
+
+ENGINE = ("__init__", "config", "signals", "phrases", "places", "summary", "browser",
+          "engine/__init__", "engine/baseline", "engine/core", "engine/fatigue", "engine/styles", "engine/trackers")
+
+
+def engine_bundle() -> str:
+    """The engine's own source files, for the website to run as they are."""
+    root = Path(__file__).resolve().parent
+    return json.dumps({f"drivesense/{n}.py": (root / f"{n}.py").read_text(encoding="utf-8") for n in ENGINE}, ensure_ascii=False)
 
 
 def _lines():

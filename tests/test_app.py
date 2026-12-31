@@ -122,3 +122,21 @@ def test_eye_input_ignores_brightness_but_not_noise():
     assert np.abs(eye_input(ramp).astype(int) - eye_input(ramp + 90).astype(int)).max() <= 2
     dark = np.random.default_rng(0).integers(5, 9, (64, 64), dtype=np.uint8)
     assert eye_input(dark).max() < 80
+
+
+def test_website_runs_the_same_engine():
+    from drivesense.export_demo import OUT, engine_bundle
+    shipped = (OUT.parent / "live" / "engine.json").read_text(encoding="utf-8")
+    assert json.loads(shipped) == json.loads(engine_bundle()), "run python -m drivesense.export_demo"
+
+
+def test_browser_bridge_speaks_json():
+    from drivesense.browser import Live, stops
+    live = Live("en")
+    for i in range(1, 1000):
+        shut = 700 < i < 730
+        s = json.loads(live.step(json.dumps(dict(t=i / 20, ear=0.1 if shut else 0.29, p_open=0.0 if shut else 0.98, speed=60, hour=12))))
+    assert any(e["kind"] == "microsleep" for e in s["log"])
+    assert json.loads(live.end())["summary"]["sleeps"] == 1
+    places._cache.clear()
+    assert json.loads(stops(1.0, 2.0, '{"elements": []}')) == []
